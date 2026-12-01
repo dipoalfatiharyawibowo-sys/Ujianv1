@@ -35,9 +35,12 @@ export default async function handler(req, res) {
     const preset = String(payload.preset || "");
     delete payload.preset;
 
+    // Model dasar: env AI_MODELS, atau ketiga model gratis
+    const base = chain.length ? chain : Object.values(PRESETS);
+    // Pilihan dropdown jadi model pertama, sisanya tetap cadangan
     const models = PRESETS[preset]
-      ? [PRESETS[preset]]
-      : (chain.length ? chain : [payload.model]);
+      ? [PRESETS[preset], ...base.filter((x) => x !== PRESETS[preset])]
+      : base;
     let last = { status: 502, text: JSON.stringify({ error: "semua model gagal" }) };
     const t0 = Date.now();
 
