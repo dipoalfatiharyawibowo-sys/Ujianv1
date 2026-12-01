@@ -19,7 +19,10 @@ export default async function handler(req, res) {
   }
 
   try {
-    const body = typeof req.body === "string" ? req.body : JSON.stringify(req.body ?? {});
+    const payload = typeof req.body === "string" ? JSON.parse(req.body) : (req.body ?? {});
+    // Model bisa diganti lewat env tanpa menyentuh kode
+    if (process.env.AI_MODEL) payload.model = process.env.AI_MODEL;
+    const body = JSON.stringify(payload);
     const r = await fetch(TARGET, {
       method: "POST",
       headers: {
