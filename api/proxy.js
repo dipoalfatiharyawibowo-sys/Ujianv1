@@ -28,19 +28,29 @@ export default async function handler(req, res) {
 
     const models = chain.length ? chain : [payload.model];
     let last = { status: 502, text: JSON.stringify({ error: "semua model gagal" }) };
+    const t0 = Date.now();
 
     for (const m of models) {
-      const r = await fetch(TARGET, {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          "authorization": "Bearer " + KEY,
-          "user-agent": UA,
-          "accept": "application/json",
-        },
-        body: JSON.stringify({ ...payload, model: m }),
-      });
-      const text = await r.text();
+      // sisakan waktu untuk respons; Vercel memutus di 60 detik
+      if (Date.now() - t0 > 45000) break;
+      let r, text;
+      try {
+        r = await fetch(TARGET, {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            "authorization": "Bearer " + KEY,
+            "user-agent": UA,
+            "accept": "application/json",
+          },
+          body: JSON.stringify({ ...payload, model: m }),
+          signal: AbortSignal.timeout(25000),
+        });
+        text = await r.text();
+      } catch (e) {
+        last = { status: 504, text: JSON.stringify({ error: "timeout " + m }) };
+        continue;
+      }
       if (r.ok) {
         res.status(200);
         res.setHeader("content-type", "application/json");
