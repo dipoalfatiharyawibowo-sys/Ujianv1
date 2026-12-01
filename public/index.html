@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Generator Soal Ujian AI</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--tx:#1c2333;--mu:#667085;--bd:#dfe4ee;--pr:#2f6fed;--ok:#1a9d5c;--okb:#e5f6ed;--no:#d92d20;--nob:#fdecea;--rg:#f5a524;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1420;--card:#192032;--tx:#eaeefa;--mu:#9aa6c0;--bd:#2a3350;--pr:#6b97ff;--ok:#43c98a;--okb:#12301f;--no:#ff7a70;--nob:#3a1816}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.w{max-width:680px;margin:0 auto;padding:16px}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px;margin-bottom:14px}
+h1{font-size:22px;margin:0 0 6px}h2{font-size:18px;margin:0 0 12px}.mu{color:var(--mu);font-size:14px}
+input[type=text]{width:100%;padding:12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font-size:16px;margin:12px 0}
+button{font:inherit;cursor:pointer}.b{background:var(--pr);color:#fff;border:0;border-radius:10px;padding:12px 18px;font-weight:600}.b:disabled{opacity:.4}
+.g{background:none;color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:12px 18px}.g:disabled{opacity:.4}
+.g.on{background:var(--rg);border-color:var(--rg);color:#1c2333;font-weight:600}
+.bar{height:6px;background:var(--bd);border-radius:6px;overflow:hidden;margin:8px 0 14px}.bar i{display:block;height:100%;background:var(--pr);transition:width .2s}
+.o{display:flex;gap:10px;width:100%;text-align:left;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:12px;margin-bottom:8px}
+.o b{min-width:24px;height:24px;border-radius:50%;border:1px solid var(--bd);display:grid;place-items:center;font-size:13px;flex:none}
+.o.s{border-color:var(--pr);background:color-mix(in srgb,var(--pr) 12%,var(--bg))}.o.s b{background:var(--pr);color:#fff;border-color:var(--pr)}
+.nv{display:flex;justify-content:space-between;gap:8px;margin-top:10px}
+.gr{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.gr button{padding:8px 0;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-size:13px}.gr .d{background:var(--pr);color:#fff;border-color:var(--pr)}.gr .rg{background:var(--rg);color:#1c2333;border-color:var(--rg)}.gr .cu{outline:2px solid var(--tx)}
+.lg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mu);margin-top:10px}.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.sc{text-align:center}.sc .n{font-size:64px;font-weight:800;line-height:1}.sc.l .n{color:var(--ok)}
+.st{display:flex;justify-content:center;gap:18px;margin-top:10px;font-size:14px}
+.r{border-left:4px solid var(--bd)}.r.ok{border-left-color:var(--ok)}.r.no{border-left-color:var(--no)}
+.tg{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:20px}.ok .tg{background:var(--okb);color:var(--ok)}.no .tg{background:var(--nob);color:var(--no)}
+.ro{border:1px solid var(--bd);border-radius:10px;padding:10px;margin-top:8px;font-size:15px}.ro.ok{background:var(--okb);border-color:var(--ok)}.ro.no{background:var(--nob);border-color:var(--no)}.ro small{display:block;color:var(--mu);margin-top:4px;font-size:13px}
+.ex{background:var(--bg);border-radius:8px;padding:10px;margin-top:10px;font-size:14px}
+
+input[type=number],input[type=password],input[type=text],select{width:100%;padding:12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit;margin:4px 0 12px}
+label{font-size:14px;font-weight:600;display:block}.fl{background:var(--bg);border:1px dashed var(--bd);border-radius:10px;padding:14px;text-align:center;margin:6px 0 8px}
+.fi{font-size:14px;display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--bd)}.fi button{background:none;border:0;color:var(--no)}
+.er{color:var(--no);font-size:14px;margin-top:10px;white-space:pre-wrap}.in{color:var(--mu);font-size:14px;margin-top:10px;white-space:pre-wrap;word-break:break-word}.er{word-break:break-word}
+details{margin:8px 0 12px}summary{cursor:pointer;font-weight:600}
+</style></head><body><div class="w" id="app"></div>
+<script>
+const $=id=>document.getElementById(id),app=$("app"),L="ABCD";
+let Q0=[],E0=[],Q=[],E=[],N=0,A=[],R=[],cur=0,files=[],busy=false;
+const cfg={mode:"cloud",fmt:"openai",ep:"http://localhost:8787",model:"deepseek-v4.1-flash",fb:"",key:"",n:10,lang:"auto",proxy:""};
+function MODE(){return cfg.mode=="cloud"?"cloud":"local"}
+function EP(){const e=String(cfg.ep||"").trim();if(MODE()=="cloud")return"";return e||"http://localhost:8787"}function LI(){return cfg.lang=="en"?"Write all questions, answer options, and explanations in English.":cfg.lang=="id"?"Tulis semua soal, pilihan, dan penjelasan dalam Bahasa Indonesia.":"Tulis semua soal, pilihan, dan penjelasan dalam bahasa yang sama dengan materi (jika materi berbahasa Inggris, gunakan bahasa Inggris)."}
+function ld(k){try{return localStorage.getItem(k)||""}catch(e){return ""}}
+function sv(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+["ep","model","fb","key","lang","proxy","mode"].forEach(k=>{const v=ld("uai_"+k);if(v)cfg[k]=v});
+const esc=t=>String(t).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function sh(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function shuffleAll(){Q=[];E=[];sh([...Array(N).keys()]).forEach(k=>{const q=Q0[k],o=sh([0,1,2,3]);Q.push([q[0],o.map(x=>q[1][x]),o.indexOf(q[2]),q[3]]);E.push(o.map(x=>E0[k][x]))})}
+// Link soal: data soal dimampatkan ke hash URL, jadi penerima tak perlu API key.
+const b64e=b=>{let s="";for(const x of b)s+=String.fromCharCode(x);return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};
+const b64d=t=>{const p=t.length%4?t+"=".repeat(4-t.length%4):t;return Uint8Array.from(atob(p.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0))};
+const gz=(buf,dir)=>new Response(new Blob([buf]).stream().pipeThrough(new (dir=="d"?DecompressionStream:CompressionStream)("gzip"))).arrayBuffer();
+async function pack(o){const j=new TextEncoder().encode(JSON.stringify(o));if(!window.CompressionStream)return "r"+b64e(j);return "z"+b64e(new Uint8Array(await gz(j,"c")))}
+async function unpack(t){const b=b64d(t.slice(1));const j=t[0]=="z"?new Uint8Array(await gz(b,"d")):b;return JSON.parse(new TextDecoder().decode(j))}
+async function share(){const d=await pack({q:Q0,e:E0});let u;
+try{const r=await fetch("/api/share",{method:"POST",headers:{"content-type":"text/plain"},body:d});if(!r.ok)throw 0;u=location.origin+location.pathname+"#s="+(await r.json()).id}
+catch(e){u=location.origin+location.pathname+"#d="+d}
+if(navigator.share){try{return await navigator.share({title:"Soal Ujian",url:u})}catch(e){}}
+try{await navigator.clipboard.writeText(u);alert("Link soal disalin ("+u.length+" karakter).\n\nKirim ke orang lain — mereka bisa langsung mengerjakan tanpa API key.")}
+catch(e){prompt("Salin link ini:",u)}}
+if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+function start(){app.innerHTML=`<div class="c"><h1>🧪 Generator Soal Ujian AI</h1><p class="mu">Upload materi pelajaran (maks. 3 file: PDF, DOCX, TXT, MD), tentukan jumlah soal, lalu AI membuat soal pilihan ganda A–D yang langsung bisa kamu kerjakan.</p>
+<label>1. File materi (maks. 3)</label><div class="fl"><input type="file" id="fi" multiple accept=".pdf,.docx,.txt,.md,.csv" onchange="addF(this)"></div><div id="fl"></div>
+<label style="margin-top:12px">2. Jumlah soal (1–50)</label><input type="number" id="n" min="1" max="50" value="${cfg.n}" oninput="cfg.n=this.value"><label>Bahasa soal</label><select id="lg" onchange="cfg.lang=this.value;sv('uai_lang',this.value)"><option value="auto" ${cfg.lang=="auto"?"selected":""}>Ikuti bahasa file materi</option><option value="en" ${cfg.lang=="en"?"selected":""}>English</option><option value="id" ${cfg.lang=="id"?"selected":""}>Bahasa Indonesia</option></select>
+<details open><summary>3. Pengaturan AI</summary><div style="margin-top:10px">
+<label>Siapa yang membayar API AI-nya?</label><select id="mode" onchange="cfg.mode=this.value;sv('uai_mode',this.value);start()"><option value="cloud" ${MODE()=="cloud"?"selected":""}>Otomatis — langsung bisa dipakai, tanpa API key</option><option value="local" ${MODE()=="local"?"selected":""}>Custom — pakai endpoint dan API key sendiri</option></select>
+<div style="${MODE()=="cloud"?"display:none":""}"><label>Format API</label><select id="fmt" onchange="cfg.fmt=this.value;sv('uai_fmt',this.value)"><option value="openai" ${cfg.fmt=="openai"?"selected":""}>OpenAI-compatible (OpenAI, OpenRouter, Gemini, dll)</option><option value="anthropic" ${cfg.fmt=="anthropic"?"selected":""}>Anthropic (Claude)</option></select>
+<label>Endpoint (URL lengkap)</label><input type="text" id="ep" placeholder="https://api.openai.com/v1/chat/completions" value="${esc(cfg.ep)}" oninput="cfg.ep=this.value.trim();sv('uai_ep',cfg.ep)">
+<label>Nama model</label><input type="text" id="md" placeholder="gpt-4o-mini" value="${esc(cfg.model)}" oninput="cfg.model=this.value.trim();sv('uai_model',cfg.model)">
+<label><input type="checkbox" id="px" style="width:auto;margin:0 4px 0 0;vertical-align:-2px" ${cfg.proxy?"checked":""} onchange="cfg.proxy=this.checked;sv('uai_proxy',this.checked?'1':'');start()"> Lewat proxy publik (untuk endpoint yang blokir CORS)</label><p class="mu" style="margin:0 0 10px">Jika dicentang, endpoint otomatis dibungkus <code>https://proxy.corsfix.com/?</code>. API key boleh dikosongkan. ⚠️ Key ikut lewat server proxy pihak ketiga — hanya untuk uji coba, jangan untuk produksi.</p>
+<label>Model cadangan (opsional)</label><input type="text" id="fb" placeholder="dipakai jika model utama terus gagal" value="${esc(cfg.fb)}" oninput="cfg.fb=this.value.trim();sv('uai_fb',cfg.fb)">
+<label>API key</label><input type="password" id="ky" placeholder="sk-..." value="${esc(cfg.key)}" oninput="cfg.key=this.value.trim();sv('uai_key',cfg.key)" autocomplete="off"></div>
+<p class="mu" style="margin:0">Mode Otomatis tidak butuh API key — kuota dipakai dari server aplikasi. Pilihan Custom memakai endpoint dan kuota milikmu sendiri. Pengaturan tersimpan hanya di browser ini.</p></div></details>
+<button class="b" id="gb" style="width:100%" onclick="gen()">✨ Generate Soal</button><div id="st"></div></div>`;rf()}
+function rf(){$("fl").innerHTML=files.map((f,i)=>`<div class="fi"><span>📄 ${esc(f.name)}</span><button onclick="files.splice(${i},1);rf()">Hapus</button></div>`).join("")}
+function addF(el){for(const f of el.files){if(files.length>=3){say("Maksimal 3 file.",1);break}files.push(f)}el.value="";rf()}
+function say(m,e){$("st").innerHTML=`<div class="${e?"er":"in"}">${esc(m)}</div>`}
+async function rd(f){const n=f.name.toLowerCase();
+if(n.endsWith(".pdf")){if(!window.pdfjsLib)throw new Error("Library PDF gagal dimuat (cek koneksi internet).");const d=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let t="";for(let i=1;i<=d.numPages;i++){const p=await(await d.getPage(i)).getTextContent();t+=p.items.map(x=>x.str).join(" ")+"\n"}return t}
+if(n.endsWith(".docx")){if(!window.mammoth)throw new Error("Library DOCX gagal dimuat (cek koneksi internet).");return(await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value}
+return await f.text()}
+async function call(m,sys,usr){if(MODE()=="cloud"){const r=await fetch("/api/proxy",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({model:m,temperature:0.7,messages:[{role:"system",content:sys},{role:"user",content:usr}]})});const t=await r.text();if(!r.ok){const e=new Error("API error "+r.status+": "+t.slice(0,500));e.retry=[429,500,502,503,504].includes(r.status);throw e}const d=JSON.parse(t);return d.choices[0].message.content}
+const PX="https://proxy.corsfix.com/?";let ep=EP();if(cfg.proxy&&!/^https:\/\/proxy\.corsfix\.com\//.test(ep))ep=PX+ep;const u=ep;let r,d;
+if(cfg.fmt=="anthropic"){r=await fetch(u,{method:"POST",headers:{"content-type":"application/json","x-api-key":cfg.key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:m,max_tokens:6000,system:sys,messages:[{role:"user",content:usr}]})})}
+else{r=await fetch(u,{method:"POST",headers:{"content-type":"application/json",...(cfg.key?{"authorization":"Bearer "+cfg.key}:{})},body:JSON.stringify({model:m,temperature:0.7,messages:[{role:"system",content:sys},{role:"user",content:usr}]})})}
+if(!r.ok){const e=new Error("API error "+r.status+": "+(await r.text()).slice(0,500));e.retry=[429,500,502,503,504].includes(r.status);throw e}d=await r.json();
+return cfg.fmt=="anthropic"?d.content.map(x=>x.text||"").join(""):d.choices[0].message.content}
+async function ai(sys,usr){const ms=[cfg.model];if(cfg.fb&&cfg.fb!==cfg.model)ms.push(cfg.fb);let last;
+for(const m of ms){for(let t=0;t<8;t++){try{return await call(m,sys,usr)}catch(e){last=e;if(!e.retry&&!(e instanceof TypeError))break;const q=/try again in (?:(\d+)m)?\s*([\d.]+)s/i.exec(e.message||"");let w=q?((+q[1]||0)*60+parseFloat(q[2]))*1000+1500:Math.min(3000*(t+1),12000);if(w>90000){last=new Error("Kuota habis untuk saat ini (harus menunggu "+Math.round(w/1000)+" detik). "+e.message);break}if(t<7){say((q?"Batas kecepatan API tercapai, menunggu "+Math.ceil(w/1000)+" detik lalu lanjut otomatis":"Server AI sibuk atau koneksi gagal")+" (model "+m+", percobaan "+(t+1)+"/7)...\nKode/penyebab: "+String(e.message).slice(0,300));await new Promise(r=>setTimeout(r,w))}}}
+if(m!==ms[ms.length-1])say("Model "+m+" gagal.\nKode/penyebab: "+String(last&&last.message).slice(0,300)+"\nBeralih ke model cadangan...")}
+throw last}
+function salv(t){const o=[];const a=t.indexOf("[");t=a>=0?t.slice(a+1):t;let d=0,st=-1,ins=false,es=false;for(let i=0;i<t.length;i++){const c=t[i];if(ins){if(es)es=false;else if(c=="\\")es=true;else if(c=='"')ins=false;continue}if(c=='"'){ins=true;continue}if(c=="{"){if(d==0)st=i;d++}else if(c=="}"){d--;if(d==0&&st>=0){try{o.push(JSON.parse(t.slice(st,i+1)))}catch(e){}st=-1}}}return o}
+function parse(t){t=t.replace(/```json|```/g,"");try{const a=t.search(/[\\[{]/);if(a<0)throw new Error("Respons AI bukan JSON.");const e=Math.max(t.lastIndexOf("]"),t.lastIndexOf("}"));let j=JSON.parse(t.slice(a,e+1));if(!Array.isArray(j))j=j.questions||j.soal||[];return j}catch(x){const r=salv(t);if(r.length)return r;throw x}}
+function ok(x){return x&&typeof x.q=="string"&&Array.isArray(x.options)&&x.options.length==4&&Number.isInteger(x.answer)&&x.answer>=0&&x.answer<4}
+async function gen(){if(busy)return;const n=parseInt(cfg.n);
+if(!files.length)return say("Upload minimal 1 file materi.",1);
+if(!(n>=1&&n<=50))return say("Jumlah soal harus 1–50.",1);
+if(MODE()=="cloud"&&!cfg.model)return say("Isi nama model dulu.",1);
+if(MODE()=="local"&&(!cfg.ep||!cfg.model))return say("Isi endpoint dan nama model dulu.",1);
+if(MODE()=="local"&&!cfg.key&&!cfg.proxy&&!/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?/i.test(cfg.ep))return say("Isi API key, atau pakai proxy lokal (http://localhost:8787) / centang \"Lewat proxy publik\".",1);
+busy=true;$("gb").disabled=true;
+try{say("Membaca file...");let tx="";const per=Math.floor(60000/files.length);
+for(const f of files){const t=(await rd(f)).replace(/\s+/g," ").trim();if(!t)throw new Error("Tidak ada teks yang bisa dibaca dari "+f.name+" (mungkin PDF hasil scan).");tx+="\n### "+f.name+"\n"+t.slice(0,per)}
+const sys="Kamu adalah guru yang membuat soal ujian pilihan ganda berkualitas. Jawab HANYA dengan JSON valid tanpa teks lain.";
+const got=[];let tries=0;
+while(got.length<n&&tries<Math.ceil(n/8)+3){tries++;const k=Math.min(10,n-got.length);
+say("AI membuat soal... ("+got.length+"/"+n+")");
+const usr=`Materi:\n${tx}\n\nBuatlah ${k} soal pilihan ganda (4 pilihan A–D, satu jawaban benar) HANYA berdasarkan materi di atas, dengan variasi tingkat kesulitan (pemahaman dan analisis). ${LI()} Untuk rumus dan hitungan, tulis dengan simbol Unicode biasa (misalnya x², √, ×, ÷, ½, π, ≤, ≥) dan pecahan seperti 3/4; jangan gunakan LaTeX atau tanda dolar. Hitung ulang setiap soal hitungan agar kunci jawabannya benar dan hanya satu pilihan yang benar. Posisi jawaban benar harus bervariasi. ${got.length?"Jangan mengulang topik soal berikut: "+got.map(x=>x.q).join(" | ").slice(0,4000)+".":""}\nFormat JSON (array):\n[{"q":"pertanyaan","options":["teks A","teks B","teks C","teks D"],"answer":0,"explanation":"penjelasan mengapa jawaban benar","option_notes":["alasan opsi A salah atau kosong jika benar","...","...","..."]}]\nanswer = indeks 0–3 jawaban benar. Jangan gunakan tanda kutip ganda (") di dalam teks soal atau penjelasan, pakai kutip tunggal. Pastikan JSON valid dan lengkap. Teks options tanpa awalan huruf. option_notes berisi 4 string: alasan singkat mengapa opsi itu salah, dan "" untuk opsi yang benar.`;
+const raw=await ai(sys,usr);let arr=[];try{arr=parse(raw).filter(ok)}catch(x){arr=[]}if(!arr.length)say("Respons AI tidak bisa dibaca sebagai soal, mencoba ulang...\nCuplikan respons: "+String(raw).replace(/\s+/g," ").slice(0,200));got.push(...arr)}
+if(!got.length)throw new Error("Gagal membuat soal.");
+const f=got.slice(0,n);Q0=f.map(x=>[x.q,x.options.map(o=>String(o).replace(/^[A-Da-d][\.\)]\s+/,"")),x.answer,x.explanation||""]);
+E0=f.map(x=>[0,1,2,3].map(i=>i===x.answer?"":String((x.option_notes||[])[i]||"")));N=Q0.length;go()}
+catch(e){say((e instanceof TypeError?"Gagal terhubung ke endpoint (cek URL, koneksi, atau izin CORS dari penyedia API).\n":"")+e.message,1);busy=false;const b=$("gb");if(b)b.disabled=false}}
+function go(){busy=false;shuffleAll();cur=0;A=Array(N).fill(null);R=Array(N).fill(false);exam()}
+function exam(){const d=A.filter(x=>x!==null).length,r=R.filter(Boolean).length,q=Q[cur];
+app.innerHTML=`<div class="c"><div class="mu">Soal ${cur+1} dari ${N} · Terjawab ${d} · Ragu-ragu ${r}</div><div class="bar"><i style="width:${(cur+1)/N*100}%"></i></div><h2 dir="auto">${cur+1}. ${esc(q[0])}</h2>${q[1].map((o,i)=>`<button class="o ${A[cur]===i?"s":""}" onclick="pick(${i})"><b>${L[i]}</b><span dir="auto">${esc(o)}</span></button>`).join("")}<button class="g ${R[cur]?"on":""}" style="width:100%;margin-top:4px" onclick="tg()">🚩 ${R[cur]?"Batalkan ragu-ragu":"Tandai ragu-ragu"}</button><div class="nv"><button class="g" onclick="mv(-1)" ${cur?"":"disabled"}>← Sebelumnya</button>${cur<N-1?`<button class="b" onclick="mv(1)">Berikutnya →</button>`:`<button class="b" onclick="fin()">Selesai</button>`}</div></div>
+<div class="c"><div class="mu" style="margin-bottom:8px">Navigasi soal</div><div class="gr">${Q.map((_,i)=>`<button class="${R[i]?"rg":A[i]!==null?"d":""} ${i===cur?"cu":""}" onclick="cur=${i};exam()">${i+1}</button>`).join("")}</div><div class="lg"><span><i style="background:var(--pr)"></i>Terjawab</span><span><i style="background:var(--rg)"></i>Ragu-ragu</span><span><i style="background:var(--bg);border:1px solid var(--bd)"></i>Belum dijawab</span></div><button class="b" style="width:100%;margin-top:12px" onclick="fin()">Kumpulkan Jawaban</button><button class="g" style="width:100%;margin-top:8px" onclick="share()">🔗 Bagikan soal ini</button></div>`;window.scrollTo(0,0)}
+function pick(i){A[cur]=i;exam()}
+function tg(){R[cur]=!R[cur];exam()}
+function mv(d){cur+=d;exam()}
+function fin(){const k=A.filter(x=>x===null).length,r=R.filter(Boolean).length;let m="";if(k)m+=k+" soal belum dijawab. ";if(r)m+=r+" soal masih ditandai ragu-ragu. ";if(m&&!confirm(m+"Tetap kumpulkan?"))return;res()}
+function res(){const ok=Q.filter((q,i)=>A[i]===q[2]).length,sk=A.filter(x=>x===null).length,sc=Math.round(ok/N*100);
+const msg=sc>=85?"Luar biasa! 🎉":sc>=70?"Bagus, pertahankan! 👍":sc>=50?"Cukup, tingkatkan lagi 💪":"Ayo belajar lagi, kamu pasti bisa! 📚";
+app.innerHTML=`<div class="c sc ${sc>=70?"l":""}"><div class="mu">Hasil Ujian</div><div class="n">${sc}</div><p>${msg}</p><div class="st"><span style="color:var(--ok)">✔ Benar ${ok}</span><span style="color:var(--no)">✘ Salah ${N-ok-sk}</span><span class="mu">Kosong ${sk}</span></div><p class="mu">Nilai = benar ÷ ${N} × 100</p><button class="b" onclick="go()">Ulangi Ujian (diacak)</button> <button class="g" onclick="share()">🔗 Bagikan</button> <button class="g" onclick="start()">Buat Soal Baru</button></div><h2 style="margin:18px 4px 10px">Pembahasan</h2>`+
+Q.map((q,n)=>{const a=A[n],g=a===q[2];return `<div class="c r ${g?"ok":"no"}"><span class="tg">${g?"BENAR":a===null?"TIDAK DIJAWAB":"SALAH"}</span>${R[n]?' <span class="tg" style="background:var(--rg);color:#1c2333">RAGU-RAGU</span>':""}<p><b>${n+1}. ${esc(q[0])}</b></p>${q[1].map((o,i)=>{const c=i===q[2],w=i===a&&!c;return `<div class="ro ${c?"ok":w?"no":""}"><b>${L[i]}.</b> ${esc(o)} ${c?"✔":w?"✘":""}${i===a?" <i>(jawabanmu)</i>":""}<small>${c?"Jawaban yang benar.":esc(E[n][i])}</small></div>`}).join("")}<div class="ex">💡 ${esc(q[3])}</div></div>`}).join("");window.scrollTo(0,0)}
+(async()=>{const h=location.hash;let d;
+try{
+if(h.startsWith("#s="))d=await unpack(await (await fetch("/api/share?id="+encodeURIComponent(h.slice(3)))).text());
+else if(h.startsWith("#d="))d=await unpack(h.slice(3));
+else return start();
+}catch(e){return alert("Link soal tidak bisa dibuka. Minta ulang linknya.")}
+Q0=d.q;E0=d.e;N=Q0.length;if(!N||N!=E0.length)return alert("Link soal tidak valid.");go()})();
+</script></body></html>

@@ -1,0 +1,22 @@
+# Dependensi
+node_modules/
+
+# Rahasia / environment
+.env
+.env.*
+!.env.example
+*.local
+
+# Log
+*.log
+npm-debug.log*
+
+# Sistem
+.DS_Store
+Thumbs.db
+
+# Vercel
+.vercel/
+
+# Proxy lokal & alat bantu (tidak perlu ikut deploy)
+localproxy/
