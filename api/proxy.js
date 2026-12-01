@@ -26,13 +26,24 @@ export default async function handler(req, res) {
     // Batas token keluaran; naikkan untuk soal banyak
     if (process.env.AI_MAX_TOKENS) payload.max_tokens = Number(process.env.AI_MAX_TOKENS);
 
-    const models = chain.length ? chain : [payload.model];
+    // Pilihan dropdown di app; hanya model gratis yang diizinkan
+    const PRESETS = {
+      particle: "particle-ai/particle-1:free",
+      ernie: "baidu/ernie-5.5-flash-preview:free",
+      nemotron: "nvidia/nemotron-3-ultra-550b-a55b:free",
+    };
+    const preset = String(payload.preset || "");
+    delete payload.preset;
+
+    const models = PRESETS[preset]
+      ? [PRESETS[preset]]
+      : (chain.length ? chain : [payload.model]);
     let last = { status: 502, text: JSON.stringify({ error: "semua model gagal" }) };
     const t0 = Date.now();
 
     for (const m of models) {
-      // sisakan waktu untuk respons; Vercel memutus di 60 detik
-      if (Date.now() - t0 > 45000) break;
+      // sisakan waktu untuk respons; Vercel memutus di maxDuration (75 detik)
+      if (Date.now() - t0 > 70000) break;
       let r, text;
       try {
         r = await fetch(TARGET, {
@@ -44,7 +55,7 @@ export default async function handler(req, res) {
             "accept": "application/json",
           },
           body: JSON.stringify({ ...payload, model: m }),
-          signal: AbortSignal.timeout(25000),
+          signal: AbortSignal.timeout(60000),
         });
         text = await r.text();
       } catch (e) {

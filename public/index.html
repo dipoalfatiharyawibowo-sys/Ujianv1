@@ -38,12 +38,12 @@ details{margin:8px 0 12px}summary{cursor:pointer;font-weight:600}
 <script>
 const $=id=>document.getElementById(id),app=$("app"),L="ABCD";
 let Q0=[],E0=[],Q=[],E=[],N=0,A=[],R=[],cur=0,files=[],busy=false;
-const cfg={mode:"cloud",fmt:"openai",ep:"http://localhost:8787",model:"deepseek-v4.1-flash",fb:"",key:"",n:10,lang:"auto",proxy:""};
+const cfg={mode:"cloud",preset:"auto",fmt:"openai",ep:"http://localhost:8787",model:"deepseek-v4.1-flash",fb:"",key:"",n:10,lang:"auto",proxy:""};
 function MODE(){return cfg.mode=="cloud"?"cloud":"local"}
 function EP(){const e=String(cfg.ep||"").trim();if(MODE()=="cloud")return"";return e||"http://localhost:8787"}function LI(){return cfg.lang=="en"?"Write all questions, answer options, and explanations in English.":cfg.lang=="id"?"Tulis semua soal, pilihan, dan penjelasan dalam Bahasa Indonesia.":"Tulis semua soal, pilihan, dan penjelasan dalam bahasa yang sama dengan materi (jika materi berbahasa Inggris, gunakan bahasa Inggris)."}
 function ld(k){try{return localStorage.getItem(k)||""}catch(e){return ""}}
 function sv(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-["ep","model","fb","key","lang","proxy","mode"].forEach(k=>{const v=ld("uai_"+k);if(v)cfg[k]=v});
+["ep","model","fb","key","lang","proxy","mode","preset"].forEach(k=>{const v=ld("uai_"+k);if(v)cfg[k]=v});
 const esc=t=>String(t).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
 function sh(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function shuffleAll(){Q=[];E=[];sh([...Array(N).keys()]).forEach(k=>{const q=Q0[k],o=sh([0,1,2,3]);Q.push([q[0],o.map(x=>q[1][x]),o.indexOf(q[2]),q[3]]);E.push(o.map(x=>E0[k][x]))})}
@@ -65,6 +65,7 @@ function start(){app.innerHTML=`<div class="c"><h1>🧪 Generator Soal Ujian AI<
 <label style="margin-top:12px">2. Jumlah soal (1–50)</label><input type="number" id="n" min="1" max="50" value="${cfg.n}" oninput="cfg.n=this.value"><label>Bahasa soal</label><select id="lg" onchange="cfg.lang=this.value;sv('uai_lang',this.value)"><option value="auto" ${cfg.lang=="auto"?"selected":""}>Ikuti bahasa file materi</option><option value="en" ${cfg.lang=="en"?"selected":""}>English</option><option value="id" ${cfg.lang=="id"?"selected":""}>Bahasa Indonesia</option></select>
 <details open><summary>3. Pengaturan AI</summary><div style="margin-top:10px">
 <label>Siapa yang membayar API AI-nya?</label><select id="mode" onchange="cfg.mode=this.value;sv('uai_mode',this.value);start()"><option value="cloud" ${MODE()=="cloud"?"selected":""}>Otomatis — langsung bisa dipakai, tanpa API key</option><option value="local" ${MODE()=="local"?"selected":""}>Custom — pakai endpoint dan API key sendiri</option></select>
+<div style="${MODE()=="local"?"display:none":""}"><label>Model AI</label><select id="mdl" onchange="cfg.preset=this.value;sv('uai_preset',this.value)"><option value="auto" ${cfg.preset=="auto"?"selected":""}>Multiple — coba berurutan (rekomendasi)</option><option value="particle" ${cfg.preset=="particle"?"selected":""}>particle-1 — paling cepat</option><option value="ernie" ${cfg.preset=="ernie"?"selected":""}>ERNIE 5.5 Flash — seimbang</option><option value="nemotron" ${cfg.preset=="nemotron"?"selected":""}>Nemotron 3 Ultra — paling teliti, paling lambat</option></select></div>
 <div style="${MODE()=="cloud"?"display:none":""}"><label>Format API</label><select id="fmt" onchange="cfg.fmt=this.value;sv('uai_fmt',this.value)"><option value="openai" ${cfg.fmt=="openai"?"selected":""}>OpenAI-compatible (OpenAI, OpenRouter, Gemini, dll)</option><option value="anthropic" ${cfg.fmt=="anthropic"?"selected":""}>Anthropic (Claude)</option></select>
 <label>Endpoint (URL lengkap)</label><input type="text" id="ep" placeholder="https://api.openai.com/v1/chat/completions" value="${esc(cfg.ep)}" oninput="cfg.ep=this.value.trim();sv('uai_ep',cfg.ep)">
 <label>Nama model</label><input type="text" id="md" placeholder="gpt-4o-mini" value="${esc(cfg.model)}" oninput="cfg.model=this.value.trim();sv('uai_model',cfg.model)">
@@ -80,7 +81,7 @@ async function rd(f){const n=f.name.toLowerCase();
 if(n.endsWith(".pdf")){if(!window.pdfjsLib)throw new Error("Library PDF gagal dimuat (cek koneksi internet).");const d=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let t="";for(let i=1;i<=d.numPages;i++){const p=await(await d.getPage(i)).getTextContent();t+=p.items.map(x=>x.str).join(" ")+"\n"}return t}
 if(n.endsWith(".docx")){if(!window.mammoth)throw new Error("Library DOCX gagal dimuat (cek koneksi internet).");return(await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value}
 return await f.text()}
-async function call(m,sys,usr){if(MODE()=="cloud"){const r=await fetch("/api/proxy",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({model:m,temperature:0.7,messages:[{role:"system",content:sys},{role:"user",content:usr}]})});const t=await r.text();if(!r.ok){const e=new Error("API error "+r.status+": "+t.slice(0,500));e.retry=[429,500,502,503,504].includes(r.status);throw e}const d=JSON.parse(t);return d.choices[0].message.content}
+async function call(m,sys,usr){if(MODE()=="cloud"){const r=await fetch("/api/proxy",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({model:m,preset:cfg.preset,temperature:0.7,messages:[{role:"system",content:sys},{role:"user",content:usr}]})});const t=await r.text();if(!r.ok){const e=new Error("API error "+r.status+": "+t.slice(0,500));e.retry=[429,500,502,503,504].includes(r.status);throw e}const d=JSON.parse(t);return d.choices[0].message.content}
 const PX="https://proxy.corsfix.com/?";let ep=EP();if(cfg.proxy&&!/^https:\/\/proxy\.corsfix\.com\//.test(ep))ep=PX+ep;const u=ep;let r,d;
 if(cfg.fmt=="anthropic"){r=await fetch(u,{method:"POST",headers:{"content-type":"application/json","x-api-key":cfg.key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:m,max_tokens:6000,system:sys,messages:[{role:"user",content:usr}]})})}
 else{r=await fetch(u,{method:"POST",headers:{"content-type":"application/json",...(cfg.key?{"authorization":"Bearer "+cfg.key}:{})},body:JSON.stringify({model:m,temperature:0.7,messages:[{role:"system",content:sys},{role:"user",content:usr}]})})}
