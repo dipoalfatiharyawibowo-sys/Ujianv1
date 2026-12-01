@@ -20,25 +20,40 @@ export default async function handler(req, res) {
 
   try {
     const payload = typeof req.body === "string" ? JSON.parse(req.body) : (req.body ?? {});
-    // Model bisa diganti lewat env tanpa menyentuh kode
-    if (process.env.AI_MODEL) payload.model = process.env.AI_MODEL;
+    // Daftar model cadangan: AI_MODELS="a,b,c" -> coba berurutan saat 429/5xx
+    const chain = String(process.env.AI_MODELS || process.env.AI_MODEL || "")
+      .split(",").map((s) => s.trim()).filter(Boolean);
     // Batas token keluaran; naikkan untuk soal banyak
     if (process.env.AI_MAX_TOKENS) payload.max_tokens = Number(process.env.AI_MAX_TOKENS);
-    const body = JSON.stringify(payload);
-    const r = await fetch(TARGET, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        "authorization": "Bearer " + KEY,
-        "user-agent": UA,
-        "accept": "application/json",
-      },
-      body,
-    });
-    const text = await r.text();
-    res.status(r.status);
+
+    const models = chain.length ? chain : [payload.model];
+    let last = { status: 502, text: JSON.stringify({ error: "semua model gagal" }) };
+
+    for (const m of models) {
+      const r = await fetch(TARGET, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "authorization": "Bearer " + KEY,
+          "user-agent": UA,
+          "accept": "application/json",
+        },
+        body: JSON.stringify({ ...payload, model: m }),
+      });
+      const text = await r.text();
+      if (r.ok) {
+        res.status(200);
+        res.setHeader("content-type", "application/json");
+        return res.send(text);
+      }
+      last = { status: r.status, text };
+      // hanya lanjut ke model berikutnya untuk gangguan sementara
+      if (![429, 500, 502, 503, 504].includes(r.status)) break;
+    }
+
+    res.status(last.status);
     res.setHeader("content-type", "application/json");
-    return res.send(text);
+    return res.send(last.text);
   } catch (e) {
     return res.status(502).json({ error: String(e) });
   }
