@@ -22,6 +22,8 @@ export default async function handler(req, res) {
     const payload = typeof req.body === "string" ? JSON.parse(req.body) : (req.body ?? {});
     // Model bisa diganti lewat env tanpa menyentuh kode
     if (process.env.AI_MODEL) payload.model = process.env.AI_MODEL;
+    // Batas token keluaran; naikkan untuk soal banyak
+    if (process.env.AI_MAX_TOKENS) payload.max_tokens = Number(process.env.AI_MAX_TOKENS);
     const body = JSON.stringify(payload);
     const r = await fetch(TARGET, {
       method: "POST",
